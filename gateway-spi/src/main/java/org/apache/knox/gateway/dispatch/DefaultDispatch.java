@@ -196,7 +196,9 @@ public class DefaultDispatch extends AbstractGatewayDispatch {
 
     HttpEntity entity = inboundResponse.getEntity();
     if( entity != null ) {
-      outboundResponse.setContentType( getInboundResponseContentType( entity ) );
+      if( shouldSetInboundResponseContentType( outboundResponse, entity ) ) {
+        outboundResponse.setContentType( getInboundResponseContentType( entity ) );
+      }
       //KM[ If this is set here it ends up setting the content length to the content returned from the server.
       // This length might not match if the the content is rewritten.
       //      long contentLength = entity.getContentLength();
@@ -211,6 +213,10 @@ public class DefaultDispatch extends AbstractGatewayDispatch {
         closeInboundResponse( inboundResponse, stream );
       }
     }
+  }
+
+  protected boolean shouldSetInboundResponseContentType(final HttpServletResponse outboundResponse, final HttpEntity entity) {
+    return !outboundResponse.containsHeader("Content-Type");
   }
 
   protected String getInboundResponseContentType( final HttpEntity entity ) {
